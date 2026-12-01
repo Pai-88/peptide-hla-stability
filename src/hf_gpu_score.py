@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import sys
 
 import numpy as np
@@ -214,12 +215,11 @@ def fetch_sweep():
 # 3. report
 # ---------------------------------------------------------------------------
 
-# Outside the project folder: the project directory is shared with two other
-# overnight agents and this run must not leave stray files in it.
+# Outside the project folder: other runs may be writing there at the same time,
+# so this one must not leave stray files in it. Override with HF_GPU_SCRATCH.
 SCRATCH = os.environ.get(
     "HF_GPU_SCRATCH",
-    "/private/tmp/claude-501/-Users-paing/d4fb984d-553b-4e43-9e85-1aafddec5769"
-    "/scratchpad/ens")
+    os.path.join(tempfile.gettempdir(), "phla_ens"))
 
 
 def headline(arm, censored="tied"):
@@ -227,7 +227,7 @@ def headline(arm, censored="tied"):
 
     Calls the project's own run_experiment.ensemble_metrics rather than
     reimplementing it. That function writes ensemble_<arm>.csv into the current
-    directory, and for the EXISTING arms that file belongs to another agent's
+    directory, and for the EXISTING arms that file belongs to an earlier
     run, so the call is made from a scratch directory holding symlinks to the
     prediction parquets. Nothing in the project folder is touched.
     """
@@ -383,7 +383,7 @@ def run_joint_C_local():
     This arm is sklearn's MLPRegressor, which is CPU-bound: it measured 180 s a
     fit on the GPU container's vCPUs (5+ GPU-hours for 105 fits, at GPU prices,
     for a CPU workload). It runs in a fraction of that on this machine's own
-    CPU, and it never touches MPS, which another overnight job is using.
+    CPU, and it never touches MPS, which another long-running job is using.
     """
     import json as _json
     import embed
