@@ -1,4 +1,4 @@
-"""ESM-2 embedding cache. Fallback used until embed.py (other agent) lands.
+"""ESM-2 embedding cache. Fallback used until embed.py lands.
 
 model.py prefers `embed` and falls back to this. Same contract either way:
 
